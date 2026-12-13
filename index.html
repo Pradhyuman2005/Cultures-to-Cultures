@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You Are Not Alone To Feel This</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3e9d4;
+    --ink: #1f1a14;
+    --frame: #3a2a1c;
+    --maxw: 760px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Patrick Hand", "Comic Sans MS", cursive, sans-serif;
+    font-size: clamp(1.15rem, 2.4vw, 1.6rem);
+    line-height: 1.4;
+  }
+
+  .strip {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+  }
+
+  /* each caption + image block */
+  .panel { margin-bottom: 2.75rem; }
+
+  .caption {
+    min-height: 1.5em;           /* keeps layout steady while typing */
+    margin-bottom: 0.75rem;
+  }
+
+  /* blinking cursor while typing */
+  .caption.typing::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 3px;
+    vertical-align: -0.12em;
+    background: var(--ink);
+    animation: blink 0.7s steps(1) infinite;
+  }
+
+  .frame {
+    border: 4px solid var(--frame);
+    border-radius: 4px;
+    overflow: hidden;
+    background: #d9c9a8;
+    box-shadow: 0 6px 0 rgba(58, 42, 28, 0.18);
+    /* hidden until it scrolls into view */
+    opacity: 0;
+    transform: translateY(70px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.2,.8,.2,1);
+  }
+
+  .frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .panel.in .frame {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* closing message */
+  .closing { margin-top: 3rem; }
+  .closing h2 {
+    font-weight: 400;
+    font-size: clamp(1.4rem, 3.2vw, 2rem);
+    margin-bottom: 1.5rem;
+  }
+  .closing p { max-width: 22em; }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .frame { opacity: 1; transform: none; transition: none; }
+    .caption.typing::after { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<main class="strip">
+
+  <section class="panel">
+    <p class="caption" data-type="Cultures to Cultures class going on..."></p>
+    <div class="frame"><img src="Images/Image-1.jpg" alt="A lecturer presenting a slide on colonialist attitudes in the 19th century"></div>
+  </section>
+
+  <section class="panel">
+    <p class="caption" data-type="Priya is from India, she got a realization..."></p>
+    <div class="frame"><img src="Images/Image-2.jpg" alt="Priya, worried, thinking she should not bother her lecturer"></div>
+  </section>
+
+  <section class="panel">
+    <p class="caption" data-type="Obi is from Nigeria, He got mad..."></p>
+    <div class="frame"><img src="Images/Image-3.jpg" alt="Obi, angry, thinking about how these attitudes still affect his family"></div>
+  </section>
+
+  <section class="panel">
+    <p class="caption" data-type="Jarrah is an Indigenous Australian, He got disheartened..."></p>
+    <div class="frame"><img src="Images/Image-4.png" alt="Jarrah, disheartened, with his hand on his head"></div>
+  </section>
+
+  <section class="panel">
+    <p class="caption" data-type="All of them feel they are the only ones feeling it so strong"></p>
+    <div class="frame"><img src="Images/Image-5.jpg" alt="Three students each doubting their own feelings"></div>
+  </section>
+
+  <section class="panel closing">
+    <h2 class="caption" data-type="You Are Not Alone To Feel This"></h2>
+    <p class="caption" data-type="Share With Your Classmates and Tutors Rather Than Holding It In"></p>
+  </section>
+
+</main>
+
+<script>
+  // Reveal images and type captions when each panel scrolls into view
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function typeText(el, text, speed = 20) {
+    if (reduceMotion) { el.textContent = text; return Promise.resolve(); }
+    return new Promise(resolve => {
+      let i = 0;
+      el.classList.add("typing");
+      const timer = setInterval(() => {
+        el.textContent = text.slice(0, ++i);
+        if (i >= text.length) {
+          clearInterval(timer);
+          el.classList.remove("typing");
+          resolve();
+        }
+      }, speed);
+    });
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(async (entry) => {
+      if (!entry.isIntersecting) return;
+      const panel = entry.target;
+      observer.unobserve(panel);
+
+      // type every caption in the panel in order, then bring the image up
+      const captions = panel.querySelectorAll(".caption");
+      for (const c of captions) await typeText(c, c.dataset.type);
+      panel.classList.add("in");
+    });
+  }, { threshold: 0.35 });
+
+  document.querySelectorAll(".panel").forEach(p => observer.observe(p));
+</script>
+</body>
+</html>
